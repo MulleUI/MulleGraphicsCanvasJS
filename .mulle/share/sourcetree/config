@@ -1,0 +1,2 @@
+MulleObjC;${MULLE_OBJC_NODETYPE:-tar};no-singlephase;9F1F535A-D636-4F53-8C9C-A98A5B1E485D;${MULLE_OBJC_URL:-https://github.com/mulle-objc/MulleObjC/archive/${MULLE_TAG}.tar.gz};${MULLE_OBJC_BRANCH};${MULLE_OBJC_TAG:-latest};;
+mulle-objc-tools;${MULLE__OBJC__TOOLS_NODETYPE:-tar};no-all-load,no-bequeath,no-cmake-inherit,no-header,no-link;52A2518A-F861-49BC-AB8A-BFA27898679D;${MULLE__OBJC__TOOLS_URL:-https://github.com/mulle-objc/mulle-objc-tools/archive/${MULLE_TAG}.tar.gz};${MULLE__OBJC__TOOLS_BRANCH};${MULLE__OBJC__TOOLS_TAG:-latest};;
