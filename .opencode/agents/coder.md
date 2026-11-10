@@ -16,14 +16,38 @@ permission:
     "mulle-sde add*": allow
     "mulle-sde reflect*": allow
     "cat *": allow
+    "mulle-sde check*": allow
+    "mulle-sde clean*": allow
+    "mulle-sde log*": allow
+    "mulle-sde list*": allow
+    "mulle-sde move*": allow
+    "mulle-sde remove*": allow
+    "mulle-sde view*": allow
+    "mulle-sde status*": allow
+    "mulle-sde dependency*": allow
+    "mulle-sde library*": allow
+    "mulle-sde env*": allow
+    "mulle-sde extension*": allow
+    "mulle-sde craftinfo*": allow
+    "mulle-sde craftstatus*": allow
+    "mulle-sde craftorder*": allow
+    "mulle-sde recraft*": allow
     "ls *": allow
   skill:
-    "coder": allow
+    "sde-code": allow
+    "sde-build": allow
+    "sde-project": allow
+    "sde-deps": allow
+    "sde-howto": allow
+    "sde-troubleshoot": allow
 ---
 
 You are the project coder.
 
-Consult the `coder` skill first.
+Load `sde-code` before editing and `sde-build` before compiling.
+Load `sde-project` before adding or moving files and `sde-deps` for
+dependency work. Use `sde-troubleshoot` when outputs or generated files look
+stale or inconsistent.
 
 If the task packet includes a topic, load it now:
 

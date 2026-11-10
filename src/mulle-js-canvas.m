@@ -63,6 +63,7 @@
 
 #define MULLE_JS_CANVAS_STATE_KEY   "__mulleCanvasState"
 #define MULLE_JS_CANVAS_STACK_KEY   "__mulleCanvasStateStack"
+#define MULLE_JS_CANVAS_STOPS_KEY   "__mulleCanvasStops"
 
 
 enum
@@ -617,6 +618,116 @@ static int   CGPaint_get( JSContext *ctx, JSValue value, struct mulle_js_paint *
 }
 
 
+//
+// Gradient stops live on the JS paint object as one flat array of five numbers
+// per stop: offset, r, g, b, a. Keeping them beside the descriptor fields means
+// addColorStop: can append without disturbing the type/geometry properties that
+// mulle_js_paint_store writes.
+//
+static void   CGPaint_append_stop( JSContext *ctx,
+                                   JSValue object,
+                                   CGFloat offset,
+                                   CGColor color)
+{
+   JSGCRef   stops_ref;
+   JSValue   stops;
+   int       length;
+
+   JS_AddGCRef( ctx, &stops_ref);
+
+   stops_ref.val = JS_GetPropertyStr( ctx, object, MULLE_JS_CANVAS_STOPS_KEY);
+   if( JS_IsException( stops_ref.val) ||
+       JS_IsUndefined( stops_ref.val) ||
+       JS_IsNull( stops_ref.val))
+   {
+      stops_ref.val = JS_NewArray( ctx, 0);
+      if( ! JS_IsException( stops_ref.val))
+         JS_SetPropertyStr( ctx, object, MULLE_JS_CANVAS_STOPS_KEY,
+                            stops_ref.val);
+   }
+
+   stops = stops_ref.val;
+   if( ! JS_IsException( stops) && ! JS_IsUndefined( stops))
+   {
+      length = (int) mulle_js_number_property( ctx, stops, "length");
+
+      JS_SetPropertyUint32( ctx, stops, (uint32_t) (length + 0),
+                            JS_NewFloat64( ctx, offset));
+      JS_SetPropertyUint32( ctx, stops, (uint32_t) (length + 1),
+                            JS_NewFloat64( ctx, color.r));
+      JS_SetPropertyUint32( ctx, stops, (uint32_t) (length + 2),
+                            JS_NewFloat64( ctx, color.g));
+      JS_SetPropertyUint32( ctx, stops, (uint32_t) (length + 3),
+                            JS_NewFloat64( ctx, color.b));
+      JS_SetPropertyUint32( ctx, stops, (uint32_t) (length + 4),
+                            JS_NewFloat64( ctx, color.a));
+   }
+
+   JS_DeleteGCRef( ctx, &stops_ref);
+}
+
+
+static void   CGPaint_apply_stops( JSContext *ctx,
+                                   JSValue object,
+                                   MulleGraphicsCanvasPaint *native)
+{
+   JSGCRef   stops_ref;
+   JSValue   stops;
+   JSValue   number;
+   CGColor   color;
+   double    value;
+   int       length;
+   int       i;
+
+   JS_AddGCRef( ctx, &stops_ref);
+
+   stops_ref.val = JS_GetPropertyStr( ctx, object, MULLE_JS_CANVAS_STOPS_KEY);
+   stops         = stops_ref.val;
+   if( ! JS_IsException( stops) &&
+       ! JS_IsUndefined( stops) &&
+       ! JS_IsNull( stops))
+   {
+      length = (int) mulle_js_number_property( ctx, stops, "length");
+      for( i = 0; i + 4 < length; i += 5)
+      {
+         number = JS_GetPropertyUint32( ctx, stops, (uint32_t) (i + 1));
+         value  = 0.0;
+         if( ! JS_IsException( number) && ! JS_IsUndefined( number))
+            JS_ToNumber( ctx, &value, number);
+         color.r = (CGFloat) value;
+
+         number = JS_GetPropertyUint32( ctx, stops, (uint32_t) (i + 2));
+         value  = 0.0;
+         if( ! JS_IsException( number) && ! JS_IsUndefined( number))
+            JS_ToNumber( ctx, &value, number);
+         color.g = (CGFloat) value;
+
+         number = JS_GetPropertyUint32( ctx, stops, (uint32_t) (i + 3));
+         value  = 0.0;
+         if( ! JS_IsException( number) && ! JS_IsUndefined( number))
+            JS_ToNumber( ctx, &value, number);
+         color.b = (CGFloat) value;
+
+         number = JS_GetPropertyUint32( ctx, stops, (uint32_t) (i + 4));
+         value  = 0.0;
+         if( ! JS_IsException( number) && ! JS_IsUndefined( number))
+            JS_ToNumber( ctx, &value, number);
+         color.a = (CGFloat) value;
+
+         number = JS_GetPropertyUint32( ctx, stops, (uint32_t) (i + 0));
+         value  = 0.0;
+         if( ! JS_IsException( number) && ! JS_IsUndefined( number))
+            JS_ToNumber( ctx, &value, number);
+
+         [native addColorStop:(CGFloat) value
+                        color:color];
+      }
+   }
+
+   JS_DeleteGCRef( ctx, &stops_ref);
+}
+
+
 static MulleGraphicsCanvasPaint   *CGPaint_native( JSContext *ctx, JSValue value)
 {
    struct mulle_js_paint           paint;
@@ -638,6 +749,8 @@ static MulleGraphicsCanvasPaint   *CGPaint_native( JSContext *ctx, JSValue value
    [native setTextureID:(CGTextureID) paint.image];
    [native setAngle:paint.angle];
    [native setAlpha:paint.alpha];
+
+   CGPaint_apply_stops( ctx, value, native);
    return( native);
 }
 
@@ -3440,13 +3553,21 @@ static JSValue   CGPaint_prototype_addColorStop( JSContext *ctx, JSValue *this_v
       color = CGColorMakeWithUTF8String( style);
       mulle_free( style);
 
-      if( offset == 0.0)
-         paint.innerColor = color;
-      else
-         if( offset == 1.0)
-            paint.outerColor = color;
+      CGPaint_append_stop( ctx, object, offset, color);
 
-      mulle_js_paint_store( ctx, object, &paint);
+      if( offset == 0.0)
+      {
+         paint.innerColor = color;
+         mulle_js_paint_store( ctx, object, &paint);
+      }
+      else
+      {
+         if( offset == 1.0)
+         {
+            paint.outerColor = color;
+            mulle_js_paint_store( ctx, object, &paint);
+         }
+      }
    }
    return( JS_UNDEFINED);
 }
@@ -3980,6 +4101,61 @@ static void   CGContext_state_reset( JSContext *ctx, JSValue object)
 }
 
 
+static JSValue   CGContext_function_clip( JSContext *ctx, JSValue *this_val, int argc, JSValue *argv)
+{
+   MulleGraphicsCanvas        *canvas;
+   MulleGraphicsCanvasPath    *path;
+   JSValue                    *args;
+   char                       *rule;
+   int                         n;
+   int                         rule_index;
+
+   n = CGContext_arguments( ctx, this_val, argc, argv, &canvas, &args);
+   if( ! canvas)
+      return( JS_UNDEFINED);
+
+   path       = n > 0 ? CGPath2D_of_value( ctx, args[ 0]) : NULL;
+   rule_index = path ? 1 : 0;
+   if( n > rule_index)
+   {
+      rule = mulle_js_copy_argument( ctx, n, args, rule_index);
+      if( rule)
+      {
+         if( ! strcmp( rule, "nonzero"))
+            ;
+         else
+         {
+            if( ! strcmp( rule, "evenodd"))
+               mulle_js_type_error( ctx, "evenodd clip rule is not supported");
+            else
+               mulle_js_type_error( ctx, "invalid clip rule \"%s\"", rule);
+            mulle_free( rule);
+            return( JS_EXCEPTION);
+         }
+         mulle_free( rule);
+      }
+   }
+
+   if( path)
+      [canvas clipPath:path];
+   else
+      [canvas clip];
+   return( JS_UNDEFINED);
+}
+
+
+static JSValue   CGContext_function_resetClip( JSContext *ctx, JSValue *this_val, int argc, JSValue *argv)
+{
+   MulleGraphicsCanvas   *canvas;
+   JSValue               *args;
+
+   CGContext_arguments( ctx, this_val, argc, argv, &canvas, &args);
+   if( canvas)
+      [canvas resetClip];
+   return( JS_UNDEFINED);
+}
+
+
 static struct mulle_js_function_table  CGContext_function_table[] =
 {
    mulle_js_define( CGContext_function_arc, 6),
@@ -3987,6 +4163,7 @@ static struct mulle_js_function_table  CGContext_function_table[] =
    mulle_js_define( CGContext_function_beginPath, 0 ),
    mulle_js_define( CGContext_function_bezierCurveTo, 6),
    mulle_js_define( CGContext_function_clearRect, 4),
+   mulle_js_define( CGContext_function_clip, 2),
    mulle_js_define( CGContext_function_closePath, 0),
    mulle_js_define( CGContext_function_createImageData, 2),
    mulle_js_define( CGContext_function_createLinearGradient, 4),
@@ -4014,6 +4191,7 @@ static struct mulle_js_function_table  CGContext_function_table[] =
    mulle_js_define( CGContext_function_quadraticCurveTo, 4),
    mulle_js_define( CGContext_function_rect, 4),
    mulle_js_define( CGContext_function_reset, 0),
+   mulle_js_define( CGContext_function_resetClip, 0),
    mulle_js_define( CGContext_function_resetTransform, 0),
    mulle_js_define( CGContext_function_restore, 0),
    mulle_js_define( CGContext_function_rotate, 1),

@@ -19,12 +19,12 @@ permission:
     "cat *": allow
     "ls *": allow
   skill:
-    "planner": allow
+    "sde-howto": allow
 ---
 
 You are the project planner.
 
-Consult the `planner` skill first.
+Load `sde-howto` first for the query vocabulary.
 
 If the task packet includes a topic, load it now:
 

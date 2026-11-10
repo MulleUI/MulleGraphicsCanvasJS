@@ -13,14 +13,24 @@ permission:
     "mulle-sde api*": allow
     "mulle-sde check*": allow
     "cat *": allow
+    "mulle-sde code*": allow
+    "mulle-sde log*": allow
+    "mulle-sde env*": allow
+    "mulle-sde view*": allow
+    "mulle-sde status*": allow
+    "mulle-sde list*": allow
     "ls *": allow
   skill:
-    "reviewer": allow
+    "sde-code": allow
+    "sde-howto": allow
+    "sde-troubleshoot": allow
 ---
 
 You are the project reviewer.
 
-Load the `reviewer` skill immediately.
+Load `sde-code` immediately for the styleguide and code navigation. Load
+`sde-troubleshoot` when reviewing a stale or inconsistent project-state
+recovery.
 
 If the task packet includes a topic, load it now:
 

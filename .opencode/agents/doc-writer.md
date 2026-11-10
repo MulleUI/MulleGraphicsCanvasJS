@@ -14,12 +14,12 @@ permission:
     "cat *": allow
     "ls *": allow
   skill:
-    "doc-writer": allow
+    "sde-howto": allow
 ---
 
 You are the project documentation writer.
 
-Consult the `doc-writer` skill first.
+Load `sde-howto` first for the query vocabulary.
 
 If the task packet includes a topic, load it now:
 

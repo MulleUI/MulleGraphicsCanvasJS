@@ -10,7 +10,7 @@ permission:
   bash:
     "*": deny
   skill:
-    "orchestrator": allow
+    "*": deny
   task:
     "planner": allow
     "coder": allow

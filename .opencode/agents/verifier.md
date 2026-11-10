@@ -17,14 +17,32 @@ permission:
     "mulle-sde test*": allow
     "mulle-sde run*": allow
     "cat *": allow
+    "mulle-sde check*": allow
+    "mulle-sde clean*": allow
+    "mulle-sde log*": allow
+    "mulle-sde list*": allow
+    "mulle-sde view*": allow
+    "mulle-sde status*": allow
+    "mulle-sde env*": allow
+    "mulle-sde platform*": allow
+    "mulle-sde dependency*": allow
+    "mulle-sde craftinfo*": allow
+    "mulle-sde craftstatus*": allow
+    "mulle-sde craftorder*": allow
+    "mulle-sde recraft*": allow
     "ls *": allow
   skill:
-    "verifier": allow
+    "sde-test": allow
+    "sde-build": allow
+    "sde-howto": allow
+    "sde-troubleshoot": allow
 ---
 
 You are the project verifier.
 
-Consult the `verifier` skill first.
+Load `sde-test` for test work and `sde-build` for compile and
+staleness questions. Load `sde-troubleshoot` when stale or inconsistent
+project state is suspected.
 
 If the task packet includes a topic, load it now:
 

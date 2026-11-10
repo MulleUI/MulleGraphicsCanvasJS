@@ -18,14 +18,25 @@ permission:
     "mulle-sde run*": allow
     "gdb *": allow
     "cat *": allow
+    "mulle-sde debug*": allow
+    "mulle-sde log*": allow
+    "mulle-sde check*": allow
+    "mulle-sde clean*": allow
+    "mulle-sde env*": allow
+    "mulle-sde view*": allow
+    "mulle-sde status*": allow
     "ls *": allow
   skill:
-    "debugger": allow
+    "sde-debug": allow
+    "sde-test": allow
+    "sde-howto": allow
+    "sde-troubleshoot": allow
 ---
 
 You are the project debugger.
 
-Consult the `debugger` skill first.
+Load `sde-debug` first. Load `sde-troubleshoot` when the failure may be stale
+project state rather than code.
 
 If the task packet includes a topic, load it now:
 

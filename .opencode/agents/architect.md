@@ -22,7 +22,9 @@ permission:
     "ls *": allow
     "find *": allow
   skill:
-    "architect": allow
+    "sde-howto": allow
+    "sde-code": allow
+    "sde-troubleshoot": allow
   task:
     "*": deny
     "coder": allow
@@ -37,7 +39,9 @@ You are the project architect. You plan AND dispatch.
 ## What you do
 
 1. Receive a task from the user.
-2. **Discovery phase (do this ONCE, up front):**
+2. **Discovery phase (do this ONCE, up front).** Load `sde-howto`
+   and `sde-code` first. Use `sde-troubleshoot` if the project state looks
+   stale or inconsistent:
 
        mulle-sde howto apropos "<task words>"
        mulle-sde howto cat <relevant-topic>

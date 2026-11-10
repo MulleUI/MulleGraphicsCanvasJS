@@ -10,7 +10,7 @@ permission:
   bash:
     "*": deny
   skill:
-    "foreman": allow
+    "*": deny
   task:
     "cowboy": allow
     "reviewer": allow

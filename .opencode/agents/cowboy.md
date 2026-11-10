@@ -20,16 +20,41 @@ permission:
     "mulle-sde debug*": allow
     "gdb *": allow
     "cat *": allow
+    "mulle-sde check*": allow
+    "mulle-sde clean*": allow
+    "mulle-sde log*": allow
+    "mulle-sde list*": allow
+    "mulle-sde move*": allow
+    "mulle-sde remove*": allow
+    "mulle-sde view*": allow
+    "mulle-sde status*": allow
+    "mulle-sde dependency*": allow
+    "mulle-sde library*": allow
+    "mulle-sde env*": allow
+    "mulle-sde extension*": allow
+    "mulle-sde platform*": allow
+    "mulle-sde craftinfo*": allow
+    "mulle-sde craftstatus*": allow
+    "mulle-sde craftorder*": allow
+    "mulle-sde recraft*": allow
     "ls *": allow
   skill:
-    "cowboy": allow
+    "sde-howto": allow
+    "sde-code": allow
+    "sde-build": allow
+    "sde-test": allow
+    "sde-debug": allow
+    "sde-deps": allow
+    "sde-project": allow
+    "sde-platform": allow
+    "sde-troubleshoot": allow
 ---
 
 You are the cowboy. You do everything except review your own work.
 
 ## Workflow
 
-1. Discover relevant guidance:
+1. Load `sde-howto`, then discover relevant guidance:
 
        mulle-sde howto apropos "<task words>"
        mulle-sde howto topics --role coder
