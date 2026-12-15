@@ -44,7 +44,7 @@ export PROJECT_EXTENSIONS="m:aam"
 #
 #
 #
-export TEST_PROJECT_URL="/home/src/srcO/MulleUI"
+export TEST_PROJECT_URL="/home/src/release/mulle-objc-0.40/MulleUI"
 
 
 #
