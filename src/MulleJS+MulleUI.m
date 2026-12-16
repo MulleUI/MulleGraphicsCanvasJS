@@ -271,6 +271,9 @@ static JSValue   MulleJS_loadImage( JSContext *ctx, JSValue *this_val, int argc,
                                    (int) [cgImage textureFlags]);
    if( ! JS_IsException( object))
       JS_SetOpaque( ctx, object, cgImage);
+   // the name was only needed for the lookup and the error messages; the
+   // image is kept in the object store under its own key
+   mulle_free( s);
    return( object);
 }
 
